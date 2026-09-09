@@ -12,7 +12,7 @@ let
 in
 {
   imports = [
-    ../../themes/Catppuccin # Catppuccin GTK and QT themes
+    ../../themes/catppuccin # Catppuccin GTK and QT themes
     ./variables.nix
     ./programs/${bar}
     ./programs/wlogout
@@ -20,9 +20,15 @@ in
     ./programs/hypridle
     ./programs/hyprlock
   ]
-  ++ optional (bar != "hyprpanel" && bar != "wayle") ./programs/swaync;
+  ++ optional (
+    bar == "waybar"
+  ) ./programs/swaync;
 
+  # Dependencies
   environment.systemPackages = with pkgs; [
+    hyprshutdown
+    hyprsunset
+    hyprpicker
     pavucontrol
     swappy
     cliphist
@@ -30,9 +36,7 @@ in
     brightnessctl
     playerctl
     pamixer
-    hyprsunset
     btop
-    hyprpicker
   ];
 
   systemd.user.services.hyprpolkitagent = {
@@ -53,7 +57,8 @@ in
   programs.hyprland = {
     enable = true;
     package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
-    portalPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
+    portalPackage =
+      inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
     # withUWSM = true;
   };
 

@@ -1,8 +1,8 @@
 { ... }:
 {
   imports = [
-    ./games.nix
-    ./work.nix
+    #/ames.nix
+    #./work.nix
     ./media.nix
   ];
 }

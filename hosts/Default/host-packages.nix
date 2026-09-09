@@ -6,7 +6,7 @@
     github-desktop
     pokego # Overlayed
     signal-desktop  #Signal Messanger
-    libreoffice-qt-fresh  #Office
+    #libreoffice-qt-fresh  #Office
     qbittorrent   #Standard Torrent
     eduvpn-client #Uni vpn
     zathura       #PDF Reader
@@ -52,7 +52,8 @@
     ]))
   ];
   services.mullvad-vpn.enable = true;
-  services.mullvad-vpn.package = pkgs.mullvad-vpn;
+  services.mullvad-vpn.gui.enable = true;
+  #services.mullvad-vpn.package = pkgs.mullvad-vpn;
   #for eduvpn
   networking.networkmanager.plugins = [ pkgs.networkmanager-openvpn ];
   
