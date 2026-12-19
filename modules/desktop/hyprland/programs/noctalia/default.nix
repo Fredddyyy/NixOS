@@ -6,7 +6,11 @@
   ...
 }:
 let
-  inherit (import ../../../../../hosts/${host}/variables.nix) timezone clock24h bluetoothSupport batterySupport;
+  inherit (import ../../../../../hosts/${host}/variables.nix)
+    timezone
+    clock24h
+    batterySupport
+    ;
 in
 {
   # Optional Dependencies
@@ -31,7 +35,7 @@ in
             auto_hide = false;
             background_opacity = 1.0;
             thickness = 38;
-            border = "outline";
+            border = "outline_variant";
             border_width = 0.5;
             font_weight = 500;
             reserve_space = true;
@@ -76,7 +80,7 @@ in
               accordion = false;
               accordion_direction = "end";
               enabled = false;
-              fill = "surface_variant";
+              fill = "surface_container";
               id = "g1";
               members = [
                 "temp"
@@ -110,52 +114,86 @@ in
               }
             ];
           };
-          desktop_widgets = {
-            enabled = false;
-            widget_order = [
-              "desktop-widget-0000000000000001"
-              "desktop-widget-0000000000000002"
-            ];
-            grid = {
-              cell_size = 16;
-              major_interval = 4;
-              visible = true;
-            };
-            widget = {
-              desktop-widget-0000000000000001 = {
-                box_height = 160.0;
-                box_width = 1920.0;
-                cx = 960.0;
-                cy = 988.0;
-                output = "DP-1";
-                placement_height = 1080.0;
-                placement_width = 1920.0;
-                rotation = 0.0;
-                type = "audio_visualizer";
-                settings = {
-                  background = false;
-                  bands = 72;
-                  centered = false;
-                  color_2 = "primary";
-                  show_when_idle = false;
+          desktop_widgets =
+            let
+              displays =
+                (map (n: "DP-${toString n}") (lib.range 1 4))
+                ++ (map (n: "eDP-${toString n}") (lib.range 1 4))
+                ++ (map (n: "HDMI-A-${toString n}") (lib.range 1 4))
+                ++ (map (n: "DVI-D-${toString n}") (lib.range 1 4))
+                ++ (map (n: "DVI-I-${toString n}") (lib.range 1 4))
+                ++ (map (n: "VGA-${toString n}") (lib.range 1 4));
+
+              originalWidgets = {
+                desktop-widget-fancy-audio-visualizer = {
+                  enabled = true;
+                  box_height = 0.0;
+                  box_width = 0.0;
+                  cx = 960.0;
+                  cy = 540.0;
+                  placement_height = 1080.0;
+                  placement_width = 1920.0;
+                  rotation = 0.0;
+                  type = "fancy_audio_visualizer";
+                  settings = {
+                    background = false;
+                  };
                 };
+                # desktop-widget-audio-visualizer = {
+                #   enabled = true;
+                #   box_height = 160.0;
+                #   box_width = 1920.0;
+                #   cx = 960.0;
+                #   cy = 988.0;
+                #   placement_height = 1080.0;
+                #   placement_width = 1920.0;
+                #   rotation = 0.0;
+                #   type = "audio_visualizer";
+                #   settings = {
+                #     background = false;
+                #     bands = 72;
+                #     centered = false;
+                #     color_2 = "primary";
+                #     show_when_idle = false;
+                #   };
+                # };
+                # desktop-widget-media-player = {
+                #   enabled = true;
+                #   box_height = 0.0;
+                #   box_width = 0.0;
+                #   cx = 960.0;
+                #   cy = 162.0;
+                #   placement_height = 1080.0;
+                #   placement_width = 1920.0;
+                #   rotation = 0.0;
+                #   type = "media_player";
+                #   settings.hide_when_no_media = true;
+                # };
               };
-              desktop-widget-0000000000000002 = {
-                box_height = 0.0;
-                box_width = 0.0;
-                cx = 960.0;
-                cy = 540.0;
-                output = "DP-1";
-                placement_height = 1080.0;
-                placement_width = 1920.0;
-                rotation = 0.0;
-                type = "fancy_audio_visualizer";
-                settings = {
-                  background = false;
-                };
+
+              generatedWidgets = builtins.listToAttrs (
+                lib.concatMap (
+                  widgetName:
+                  map (display: {
+                    name = "${widgetName}@${display}";
+                    value = originalWidgets.${widgetName} // {
+                      output = display;
+                    };
+                  }) displays
+                ) (builtins.attrNames originalWidgets)
+              );
+            in
+            {
+              enabled = false;
+              widget_order = builtins.attrNames generatedWidgets;
+              widget = generatedWidgets;
+
+              grid = {
+                cell_size = 16;
+                major_interval = 4;
+                visible = true;
               };
             };
-          };
           dock.size = 34;
           idle = {
             behavior_order = [
@@ -186,6 +224,7 @@ in
             auto_locate = false;
           };
           lockscreen = {
+            wallpaper = "${../../../../themes/wallpapers/quasar.webp}";
             allow_empty_password = false;
             blur_intensity = 0.5;
             blurred_desktop = false;
@@ -194,7 +233,15 @@ in
             lock_before_suspend = true;
             monitors = [ ];
             tint_intensity = 0.30000001192092896;
-            wallpaper = "${../../../../themes/wallpapers/quasar.webp}";
+            transition_duration = 800;
+            transition = [
+              "disc"
+              "honeycomb"
+              "wipe"
+              # "fade"
+              # "zoom"
+              # "stripes"
+            ];
           };
           lockscreen_widgets = {
             enabled = true;
@@ -302,7 +349,7 @@ in
                     clock_style = "digital";
                     color = "secondary";
                     font_family = "";
-                    format = "{:%a %d %b %R}";
+                    format = if clock24h == true then "{:%a %d %b %R}" else "{:%a %b %d %I:%M %p}";
                     shadow = false;
                   };
                 };
@@ -318,9 +365,62 @@ in
           shell = {
             avatar_path = "${./profile-picture.jpg}";
             screenshot.directory = "~/Pictures/Screenshots";
+            settings_expand_all_groups = true;
             setup_wizard_enabled = false;
             clipboard_enabled = true;
             mpris.blacklist = [ "firefox" ];
+            session.actions = [
+              {
+                action = "lock";
+                command = "";
+                countdown_seconds = 0.0;
+                enabled = true;
+                glyph = "";
+                label = "";
+                shortcut = "l";
+                variant = "default";
+              }
+              {
+                action = "logout";
+                command = "";
+                countdown_seconds = 0.0;
+                enabled = true;
+                glyph = "";
+                label = "";
+                shortcut = "e";
+                variant = "default";
+              }
+              {
+                action = "lock_and_suspend";
+                command = "";
+                countdown_seconds = 0.0;
+                enabled = true;
+                glyph = "";
+                label = "";
+                shortcut = "u";
+                variant = "default";
+              }
+              {
+                action = "reboot";
+                command = "";
+                countdown_seconds = 0.0;
+                enabled = true;
+                glyph = "";
+                label = "";
+                shortcut = "r";
+                variant = "default";
+              }
+              {
+                action = "shutdown";
+                command = "";
+                countdown_seconds = 0.0;
+                enabled = true;
+                glyph = "";
+                label = "";
+                shortcut = "s";
+                variant = "destructive";
+              }
+            ];
           };
           theme = {
             builtin = "Catppuccin";
@@ -360,7 +460,7 @@ in
             clock = {
               anchor = true;
               color = "secondary";
-              format = "{:%a %d %b %R}";
+              format = if clock24h == true then "{:%a %d %b %R}" else "{:%a %b %d %I:%M %p}";
             };
             control-center = {
               glyph = "lambda";
@@ -408,6 +508,7 @@ in
             weather = {
               enabled = true;
               effects = true;
+              show_condition = false;
               refresh_minutes = 30;
               unit = "metric";
             };

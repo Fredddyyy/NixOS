@@ -1,14 +1,11 @@
 { ... }:
 {
-  networking.firewall = {
-    allowedTCPPorts = [
-      53
-      5335
-    ];
-    allowedUDPPorts = [
-      53
-      5335
-    ];
+  networking = {
+    nameservers = [ "127.0.0.1" ]; # Explicitly configure system DNS
+    firewall = {
+      allowedTCPPorts = [ 53 ];
+      allowedUDPPorts = [ 53 ];
+    };
   };
   # Disable systemd dns resolver
   services.resolved = {
@@ -27,12 +24,12 @@
   };
   systemd.services = {
     unbound.stopIfChanged = false;
-    adguardhome.serviceConfig = {
-      After = [
+    adguardhome = {
+      after = [
         "network.target"
         "unbound.service"
       ];
-      Requires = [ "unbound.service" ];
+      requires = [ "unbound.service" ];
     };
   };
   services = {
@@ -85,8 +82,6 @@
     };
     adguardhome = {
       enable = true;
-      host = "0.0.0.0";
-      port = 3005;
       mutableSettings = true;
       openFirewall = true;
       settings = {
