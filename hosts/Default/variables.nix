@@ -29,7 +29,7 @@
   locale = "de_DE.UTF-8";
   clock24h = true;
   kbdLayout = "de";
-  kbdVariant = "";
+  kbdVariant = "nodeadkeys";
   consoleKeymap = "de";
   capslockAsESC = false;
 }

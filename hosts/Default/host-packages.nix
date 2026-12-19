@@ -30,7 +30,12 @@
     # pokego # Overlayed
     nextcloud-client
     flatpak
+    libwacom #wacom driver
+    krita #Painting program
+    obs-studio
+    pureref #Referenve viewer
     gcc
+    rustc
     # All-in-one front-end for emulators 
     (retroarch.withCores (cores: with cores; [
       # citra # Nintendo - 3DS
